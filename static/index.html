@@ -1,0 +1,1537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KrishiRakshak — Hyper-Local Crop &amp; Mandi Advisor</title>
+  <meta
+    name="description"
+    content="AI-powered hyper-local crop disease diagnosis and live APMC mandi price advisor in English, Kannada, Hindi, Marathi, and Tamil."
+  />
+
+  <!-- Google Fonts: Plus Jakarta Sans + Noto Sans (Latin & Regional Indic Scripts) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Kannada:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS via CDN (zero frontend build step) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: "#ECFDF5",
+              100: "#D1FAE5",
+              200: "#A7F3D0",
+              400: "#34D399",
+              500: "#10B981",
+              600: "#059669",
+              700: "#047857",
+              800: "#065F46",
+              900: "#064E3B",
+              950: "#022C22",
+            },
+            mandi: {
+              50: "#FFFBEB",
+              100: "#FEF3C7",
+              200: "#FDE68A",
+              500: "#F59E0B",
+              600: "#D97706",
+              700: "#B45309",
+              800: "#92400E",
+            },
+          },
+          fontFamily: {
+            sans: [
+              '"Plus Jakarta Sans"',
+              '"Noto Sans"',
+              '"Noto Sans Kannada"',
+              '"Noto Sans Devanagari"',
+              '"Noto Sans Tamil"',
+              "system-ui",
+              "-apple-system",
+              "sans-serif",
+            ],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      color-scheme: light;
+    }
+    body {
+      background-color: #F8FAF9;
+      color: #0F172A;
+    }
+    /* Subtle SaaS Hero Mesh */
+    .hero-mesh {
+      background-color: #064E3B;
+      background-image:
+        radial-gradient(at 12% 18%, rgba(16, 185, 129, 0.32) 0px, transparent 52%),
+        radial-gradient(at 88% 15%, rgba(217, 119, 6, 0.24) 0px, transparent 48%),
+        radial-gradient(at 70% 90%, rgba(5, 150, 105, 0.35) 0px, transparent 55%);
+    }
+    /* Animated Shimmer Skeletons */
+    .skeleton-shimmer {
+      background: linear-gradient(
+        90deg,
+        rgba(226, 232, 240, 0.7) 25%,
+        rgba(241, 245, 249, 0.95) 50%,
+        rgba(226, 232, 240, 0.7) 75%
+      );
+      background-size: 200% 100%;
+      animation: shimmer 1.5s ease-in-out infinite;
+    }
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    /* Animated Audio Wave Bars (Active Web Speech) */
+    .audio-wave {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 14px;
+    }
+    .audio-wave span {
+      display: block;
+      width: 2.5px;
+      background-color: currentColor;
+      border-radius: 9999px;
+      animation: eqBar 0.85s ease-in-out infinite;
+    }
+    .audio-wave span:nth-child(1) { height: 6px; animation-delay: 0s; }
+    .audio-wave span:nth-child(2) { height: 13px; animation-delay: 0.18s; }
+    .audio-wave span:nth-child(3) { height: 9px; animation-delay: 0.34s; }
+    .audio-wave span:nth-child(4) { height: 12px; animation-delay: 0.5s; }
+    @keyframes eqBar {
+      0%, 100% { transform: scaleY(0.45); }
+      50% { transform: scaleY(1); }
+    }
+    /* Smooth Toast & Modal Transitions */
+    @keyframes slideUpFade {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-card-in {
+      animation: slideUpFade 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    /* Hide scrollbar on compact mobile language bar */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Microphone Pulse Ring */
+    @keyframes micPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.45); }
+      50% { box-shadow: 0 0 0 8px rgba(225, 29, 72, 0); }
+    }
+    .mic-recording {
+      animation: micPulse 1.2s ease-in-out infinite;
+    }
+    /* Crisp 1-Page Print / PDF Advisory Sheet */
+    .print-only {
+      display: none;
+    }
+    @media print {
+      @page {
+        margin: 12mm;
+      }
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        font-size: 11pt;
+      }
+      .no-print,
+      header,
+      footer,
+      #primaryTabNav,
+      #weatherWidgetSection,
+      #heroBannerSection,
+      #doctorUploadCard,
+      #mandiSearchCard,
+      #panelHistory,
+      #authModal,
+      #toastContainer,
+      #chatFabBtn,
+      #chatDrawer,
+      #apiKeyBanner,
+      #globalAlert,
+      .listen-trigger,
+      .card-action-bar {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      main {
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      article {
+        box-shadow: none !important;
+        break-inside: avoid;
+        border-color: #cbd5e1 !important;
+        margin-bottom: 10px !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-emerald-100 selection:text-emerald-900">
+  <!-- Sticky Frosted-Glass SaaS Navbar -->
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-white/80 border-b border-emerald-900/10 transition-all">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
+      <!-- Left: Brand Logo Mark + Title + AI for India Pill -->
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-800 via-emerald-700 to-emerald-500 text-white shadow-sm shadow-emerald-900/15 flex items-center justify-center shrink-0 ring-1 ring-emerald-900/10">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
+              <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 leading-none" data-i18n="appTitle">
+                KrishiRakshak
+              </h1>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-800/15">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span>AI for India</span>
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 mt-1 hidden sm:block" data-i18n="appSubtitle">
+              Hyper-Local Crop Doctor &amp; Live APMC Mandi Advisor
+            </p>
+          </div>
+        </div>
+
+        <!-- Mobile Auth Slot (mirrors desktop on small viewports via responsive flex) -->
+      </div>
+
+      <!-- Right: Compact Pill Language Switcher + Auth / Farmer Avatar Chip -->
+      <div class="flex items-center justify-between lg:justify-end gap-2.5">
+        <div
+          class="flex items-center gap-0.5 bg-stone-100/90 border border-emerald-900/10 p-1 rounded-full overflow-x-auto no-scrollbar max-w-full"
+          role="group"
+          aria-label="Regional Language Selector"
+        >
+          <span class="sr-only" data-i18n="languageLabel">Language:</span>
+          <button type="button" data-lang="en" class="lang-btn px-2.5 py-1 rounded-full text-xs font-bold transition whitespace-nowrap">EN</button>
+          <button type="button" data-lang="kn" class="lang-btn px-2.5 py-1 rounded-full text-xs font-semibold transition whitespace-nowrap">ಕನ್ನಡ</button>
+          <button type="button" data-lang="hi" class="lang-btn px-2.5 py-1 rounded-full text-xs font-semibold transition whitespace-nowrap">हिन्दी</button>
+          <button type="button" data-lang="mr" class="lang-btn px-2.5 py-1 rounded-full text-xs font-semibold transition whitespace-nowrap">मराठी</button>
+          <button type="button" data-lang="ta" class="lang-btn px-2.5 py-1 rounded-full text-xs font-semibold transition whitespace-nowrap">தமிழ்</button>
+        </div>
+
+        <!-- Guest Auth Button -->
+        <div id="guestAuthBox" class="flex items-center shrink-0">
+          <button
+            type="button"
+            id="openAuthModalBtn"
+            class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold shadow-sm transition"
+          >
+            <svg class="w-3.5 h-3.5 text-emerald-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+              <circle cx="12" cy="7" r="4" />
+            </svg>
+            <span data-i18n="btnLoginRegister">Login / Register</span>
+          </button>
+        </div>
+
+        <!-- Logged-In Farmer Avatar Chip -->
+        <div
+          id="userProfileBox"
+          class="hidden items-center gap-2 bg-white border border-emerald-900/15 shadow-sm rounded-full pl-1.5 pr-1.5 py-1 shrink-0"
+        >
+          <div
+            id="headerUserInitials"
+            class="w-7 h-7 rounded-full bg-emerald-800 text-white text-xs font-extrabold flex items-center justify-center shrink-0"
+          >
+            KR
+          </div>
+          <div class="flex flex-col leading-tight pr-1">
+            <span id="headerUserName" class="text-xs font-bold text-slate-900 max-w-[110px] sm:max-w-[140px] truncate"></span>
+            <span id="headerUserDistrict" class="hidden sm:block text-[10px] font-medium text-emerald-700 max-w-[130px] truncate"></span>
+          </div>
+          <button
+            type="button"
+            id="logoutBtn"
+            class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-stone-100 hover:bg-rose-50 text-slate-600 hover:text-rose-700 border border-transparent hover:border-rose-200 text-xs font-bold transition"
+            title="Logout"
+          >
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+              <polyline points="16 17 21 12 16 7" />
+              <line x1="21" y1="12" x2="9" y2="12" />
+            </svg>
+            <span class="hidden md:inline" data-i18n="btnLogout">Logout</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Floating SaaS Toast Stack (Top-Right to keep Bottom-Right clear for Voice Assistant) -->
+  <div
+    id="toastContainer"
+    class="no-print fixed top-20 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"
+    aria-live="polite"
+  ></div>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-7 space-y-5">
+    <!-- Print-Only 1-Page Advisory Sheet Header -->
+    <div id="printReportHeader" class="print-only border-b-2 border-emerald-800 pb-3 mb-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-xl font-extrabold text-emerald-900">KrishiRakshak — Farmer Advisory Sheet</h1>
+          <p id="printReportMeta" class="text-xs text-slate-600 mt-0.5"></p>
+        </div>
+        <div class="text-right text-xs text-slate-700">
+          <p class="font-bold">Kisan Call Centre (Toll-Free): 1800-180-1551</p>
+          <p>Verify severe outbreaks with your local KVK / APMC officer</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Compact Hyper-Local Weather & Spray Advisor Widget -->
+    <section
+      id="weatherWidgetSection"
+      class="no-print bg-white rounded-2xl border border-emerald-900/10 px-4 py-3.5 sm:px-5 sm:py-4 shadow-sm"
+      aria-label="Hyper-Local Weather and Spray Advisor"
+    >
+      <!-- Shimmer while fetching Open-Meteo -->
+      <div id="weatherSkeleton" class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl skeleton-shimmer"></div>
+          <div class="space-y-1.5">
+            <div class="h-4 w-40 rounded skeleton-shimmer"></div>
+            <div class="h-3 w-56 rounded skeleton-shimmer"></div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <div class="h-8 w-24 rounded-full skeleton-shimmer"></div>
+          <div class="h-8 w-52 rounded-full skeleton-shimmer"></div>
+        </div>
+      </div>
+
+      <!-- Loaded Weather Bar -->
+      <div id="weatherContent" class="hidden space-y-3">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          <!-- Left: Location + Quick District Edit -->
+          <div class="flex flex-wrap items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-800/15 text-emerald-700 flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />
+              </svg>
+            </div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800" data-i18n="weatherTitle">
+                  Weather &amp; Spray Advisor
+                </span>
+                <span id="weatherLocationLabel" class="text-xs sm:text-sm font-extrabold text-slate-900">Bengaluru, Karnataka</span>
+                <button
+                  type="button"
+                  id="weatherEditToggleBtn"
+                  class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold text-emerald-700 hover:text-emerald-950 bg-emerald-50/80 hover:bg-emerald-100 transition"
+                >
+                  <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+                  </svg>
+                  <span data-i18n="weatherChangeDistrict">Change</span>
+                </button>
+              </div>
+              <p id="weatherVerdictAdvice" class="text-xs text-slate-500 mt-0.5 leading-snug"></p>
+            </div>
+          </div>
+
+          <!-- Right: Live Metrics + Spray Verdict Badge + Listen -->
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="inline-flex items-center gap-3 px-3 py-1.5 rounded-xl bg-stone-50 border border-emerald-900/10 text-xs font-bold text-slate-700">
+              <span title="Temperature"><strong id="weatherTempVal" class="text-slate-900">--°C</strong></span>
+              <span class="text-slate-300">|</span>
+              <span title="Humidity"><span class="text-slate-400 font-medium" data-i18n="weatherHumidityShort">Hum</span> <strong id="weatherHumidityVal" class="text-slate-900">--%</strong></span>
+              <span class="text-slate-300">|</span>
+              <span title="Wind Speed"><span class="text-slate-400 font-medium" data-i18n="weatherWindShort">Wind</span> <strong id="weatherWindVal" class="text-slate-900">-- km/h</strong></span>
+              <span class="text-slate-300">|</span>
+              <span title="24h Rain Chance"><span class="text-slate-400 font-medium" data-i18n="weatherRainShort">Rain</span> <strong id="weatherRainVal" class="text-slate-900">--%</strong></span>
+            </div>
+
+            <span
+              id="weatherVerdictBadge"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-extrabold border bg-emerald-50 text-emerald-800 border-emerald-200"
+            >
+              <span id="weatherVerdictDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              <span id="weatherVerdictText">Good Window for Spraying / Irrigation</span>
+            </span>
+
+            <span id="weatherListenSlot"></span>
+          </div>
+        </div>
+
+        <!-- Quick Inline District Input Form -->
+        <form id="weatherForm" class="hidden pt-2 border-t border-emerald-900/10 flex flex-wrap items-center gap-2">
+          <input
+            type="text"
+            id="weatherDistrictInput"
+            maxlength="120"
+            placeholder="Enter district or town (e.g., Kolar, Nashik, Belagavi)"
+            data-i18n-placeholder="weatherDistrictPlaceholder"
+            class="flex-1 min-w-[200px] rounded-xl border border-emerald-900/15 bg-stone-50 focus:bg-white px-3 py-1.5 text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600"
+          />
+          <button
+            type="submit"
+            id="weatherSubmitBtn"
+            class="px-3.5 py-1.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold transition"
+            data-i18n="weatherUpdateBtn"
+          >
+            Check Weather
+          </button>
+        </form>
+      </div>
+    </section>
+    <!-- Missing API Key Warning Banner -->
+    <div
+      id="apiKeyBanner"
+      class="hidden rounded-2xl border border-amber-300 bg-amber-50/95 p-4 text-amber-950 shadow-sm animate-card-in"
+      role="alert"
+    >
+      <div class="flex items-start gap-3">
+        <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+            <path d="M12 9v4" />
+            <path d="M12 17h.01" />
+          </svg>
+        </div>
+        <div class="text-sm leading-relaxed">
+          <p class="font-bold text-amber-950" data-i18n="missingKeyTitle">
+            GEMINI_API_KEY is not configured on the server
+          </p>
+          <p class="mt-0.5 text-amber-900/90 text-xs sm:text-sm" data-i18n="missingKeyDesc">
+            Set GEMINI_API_KEY in your server environment variables and restart to enable live Crop Vision diagnosis and Google Search-grounded Mandi prices.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Inline Global Alert Banner -->
+    <div
+      id="globalAlert"
+      class="hidden rounded-2xl border border-rose-200 bg-rose-50 p-4 text-rose-950 shadow-sm animate-card-in"
+      role="alert"
+    >
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-start gap-3 text-sm">
+          <span id="globalAlertIcon" class="mt-0.5 shrink-0 text-rose-600">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="8" x2="12" y2="12" />
+              <line x1="12" y1="16" x2="12.01" y2="16" />
+            </svg>
+          </span>
+          <p id="globalAlertText" class="font-semibold leading-relaxed"></p>
+        </div>
+        <button
+          type="button"
+          id="closeAlertBtn"
+          class="p-1.5 rounded-lg hover:bg-black/5 text-current opacity-75 hover:opacity-100 transition"
+          aria-label="Dismiss"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Hero Banner with Soft Emerald Gradient Mesh & Quick-Action Demo Chips -->
+    <section id="heroBannerSection" class="no-print hero-mesh rounded-3xl border border-emerald-950/20 p-5 sm:p-7 text-white shadow-md relative overflow-hidden">
+      <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+        <div class="max-w-2xl space-y-2">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-sm border border-white/15 text-xs font-semibold text-emerald-100">
+            <svg class="w-3.5 h-3.5 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+              <path d="M19 3v4" />
+              <path d="M21 5h-4" />
+            </svg>
+            <span data-i18n="demoSubtitle">Test live Gemini Vision &amp; Search Grounding instantly</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl lg:text-[26px] font-extrabold tracking-tight leading-snug" data-i18n="appSubtitle">
+            Hyper-Local Crop Doctor &amp; Live APMC Mandi Advisor
+          </h2>
+        </div>
+
+        <div class="flex items-center gap-2 text-xs font-semibold text-emerald-100/90 shrink-0">
+          <svg class="w-4 h-4 text-amber-300 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+          </svg>
+          <span data-i18n="demoTitle">One-Click Demo Scenarios</span>
+        </div>
+      </div>
+
+      <!-- Quick-Action Demo Chips -->
+      <div class="relative z-10 grid grid-cols-1 md:grid-cols-3 gap-3 mt-5">
+        <button
+          type="button"
+          id="demoKolarBtn"
+          class="demo-btn group text-left rounded-2xl bg-white/10 hover:bg-white/20 backdrop-blur-sm border border-white/15 hover:border-emerald-300/50 p-3.5 transition-all flex items-start gap-3"
+        >
+          <div class="w-9 h-9 rounded-xl bg-emerald-400/20 text-emerald-200 flex items-center justify-center shrink-0 mt-0.5 group-hover:scale-105 transition">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
+              <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+            </svg>
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs sm:text-sm font-bold text-white truncate" data-i18n="demo1Title">
+                1. Kolar Tomato Late Blight + Mandi
+              </span>
+              <svg class="w-4 h-4 text-emerald-200 shrink-0 group-hover:translate-x-0.5 transition" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14" /><path d="m12 5 7 7-7 7" />
+              </svg>
+            </div>
+            <p class="text-[11px] text-emerald-100/80 mt-0.5 truncate" data-i18n="demo1Desc">
+              Vision leaf check + live Kolar APMC rate
+            </p>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          id="demoNashikBtn"
+          class="demo-btn group text-left rounded-2xl bg-white/10 hover:bg-white/20 backdrop-blur-sm border border-white/15 hover:border-amber-300/50 p-3.5 transition-all flex items-start gap-3"
+        >
+          <div class="w-9 h-9 rounded-xl bg-amber-400/20 text-amber-200 flex items-center justify-center shrink-0 mt-0.5 group-hover:scale-105 transition">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
+              <polyline points="16 7 22 7 22 13" />
+            </svg>
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs sm:text-sm font-bold text-white truncate" data-i18n="demo2Title">
+                2. Nashik Onion Price Check
+              </span>
+              <svg class="w-4 h-4 text-amber-200 shrink-0 group-hover:translate-x-0.5 transition" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14" /><path d="m12 5 7 7-7 7" />
+              </svg>
+            </div>
+            <p class="text-[11px] text-emerald-100/80 mt-0.5 truncate" data-i18n="demo2Desc">
+              Live Lasalgaon / Nashik APMC &amp; sell advice
+            </p>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          id="demoDavangereBtn"
+          class="demo-btn group text-left rounded-2xl bg-white/10 hover:bg-white/20 backdrop-blur-sm border border-white/15 hover:border-emerald-300/50 p-3.5 transition-all flex items-start gap-3"
+        >
+          <div class="w-9 h-9 rounded-xl bg-emerald-400/20 text-emerald-200 flex items-center justify-center shrink-0 mt-0.5 group-hover:scale-105 transition">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 7V5a2 2 0 0 1 2-2h2" /><path d="M17 3h2a2 2 0 0 1 2 2v2" /><path d="M21 17v2a2 2 0 0 1-2 2h-2" /><path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs sm:text-sm font-bold text-white truncate" data-i18n="demo3Title">
+                3. Davangere Maize Pest Check
+              </span>
+              <svg class="w-4 h-4 text-emerald-200 shrink-0 group-hover:translate-x-0.5 transition" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14" /><path d="m12 5 7 7-7 7" />
+              </svg>
+            </div>
+            <p class="text-[11px] text-emerald-100/80 mt-0.5 truncate" data-i18n="demo3Desc">
+              Fall Armyworm whorl damage diagnosis
+            </p>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- Modern Segmented Pill Navigation Bar -->
+    <nav
+      id="primaryTabNav"
+      class="grid grid-cols-3 gap-1.5 bg-stone-200/75 border border-emerald-900/10 p-1.5 rounded-2xl shadow-inner"
+      aria-label="Advisor Modes"
+    >
+      <button
+        type="button"
+        id="tabDoctorBtn"
+        data-tab="doctor"
+        class="tab-btn flex items-center justify-center gap-2 py-2.5 sm:py-3 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white text-emerald-900 shadow-sm ring-1 ring-emerald-900/10"
+      >
+        <svg class="w-4 h-4 text-emerald-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
+          <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+        </svg>
+        <span class="truncate" data-i18n="tabDoctor">Crop Disease &amp; Pest Doctor</span>
+      </button>
+
+      <button
+        type="button"
+        id="tabMandiBtn"
+        data-tab="mandi"
+        class="tab-btn flex items-center justify-center gap-2 py-2.5 sm:py-3 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-600 hover:text-emerald-900"
+      >
+        <svg class="w-4 h-4 text-amber-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
+          <polyline points="16 7 22 7 22 13" />
+        </svg>
+        <span class="truncate" data-i18n="tabMandi">Live APMC Mandi Advisor</span>
+        <span
+          id="mandiReadyDot"
+          class="hidden w-2 h-2 rounded-full bg-amber-500 ring-4 ring-amber-500/20 animate-pulse shrink-0"
+          title="Mandi result ready"
+        ></span>
+      </button>
+
+      <button
+        type="button"
+        id="tabHistoryBtn"
+        data-tab="history"
+        class="tab-btn flex items-center justify-center gap-2 py-2.5 sm:py-3 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-600 hover:text-emerald-900"
+      >
+        <svg class="w-4 h-4 text-emerald-700 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+          <path d="M3 3v5h5" />
+          <path d="M12 7v5l4 2" />
+        </svg>
+        <span class="truncate" data-i18n="tabHistory">My History</span>
+        <span
+          id="historyCountBadge"
+          class="hidden px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800 shrink-0"
+        >0</span>
+      </button>
+    </nav>
+
+    <!-- TAB 1: CROP DISEASE & PEST DOCTOR -->
+    <section id="panelDoctor" class="space-y-6">
+      <div id="doctorUploadCard" class="no-print bg-white rounded-2xl border border-emerald-900/10 p-5 sm:p-7 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-5">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight" data-i18n="doctorHeading">
+              Upload or Capture Crop Leaf Photo
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1" data-i18n="doctorSubheading">
+              Take a sharp daylight photo of the affected leaf, stem, or pest for instant ICAR-style treatment guidance.
+            </p>
+          </div>
+          <span class="inline-flex items-center gap-1.5 self-start px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-800/15 text-xs font-bold">
+            <svg class="w-3.5 h-3.5 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+            <span>Multimodal Vision AI</span>
+          </span>
+        </div>
+
+        <form id="doctorForm" class="space-y-5">
+          <!-- Interactive Drag-and-Drop Image Uploader -->
+          <div
+            id="dropZone"
+            class="group relative border-2 border-dashed border-emerald-800/20 hover:border-emerald-500 bg-gradient-to-b from-emerald-50/40 to-stone-50/60 rounded-2xl p-6 sm:p-8 text-center transition-all cursor-pointer"
+          >
+            <input
+              type="file"
+              id="cropImageInput"
+              accept="image/jpeg,image/png,image/webp"
+              class="sr-only"
+            />
+            <input
+              type="file"
+              id="cropCameraInput"
+              accept="image/jpeg,image/png,image/webp"
+              capture="environment"
+              class="sr-only"
+            />
+
+            <!-- Empty Uploader State -->
+            <div id="uploadPlaceholder" class="space-y-4 py-2">
+              <div class="mx-auto w-14 h-14 rounded-2xl bg-white border border-emerald-900/10 shadow-sm text-emerald-700 flex items-center justify-center group-hover:scale-105 group-hover:border-emerald-400 transition">
+                <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="17 8 12 3 7 8" />
+                  <line x1="12" y1="3" x2="12" y2="15" />
+                </svg>
+              </div>
+              <div>
+                <p class="text-sm sm:text-base font-bold text-slate-900" data-i18n="uploadPrompt">
+                  Drag &amp; drop a leaf photo here, or choose below
+                </p>
+                <p class="text-xs text-slate-500 mt-1" data-i18n="uploadFormats">
+                  Supports JPG, PNG, WebP (max 10 MB)
+                </p>
+              </div>
+              <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
+                <button
+                  type="button"
+                  id="browsePhotoBtn"
+                  class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs sm:text-sm font-bold shadow-sm transition"
+                >
+                  <svg class="w-4 h-4 text-emerald-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
+                    <circle cx="9" cy="9" r="2" />
+                    <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+                  </svg>
+                  <span data-i18n="btnUploadPhoto">Choose Photo</span>
+                </button>
+                <button
+                  type="button"
+                  id="cameraPhotoBtn"
+                  class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-stone-50 text-slate-800 border border-emerald-900/15 text-xs sm:text-sm font-bold shadow-sm transition"
+                >
+                  <svg class="w-4 h-4 text-emerald-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+                    <circle cx="12" cy="13" r="3" />
+                  </svg>
+                  <span data-i18n="btnTakePhoto">Open Camera</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Instant Thumbnail Preview State -->
+            <div id="imagePreviewBox" class="hidden space-y-4">
+              <div class="relative inline-block">
+                <img
+                  id="imagePreview"
+                  src=""
+                  alt="Selected crop preview"
+                  class="max-h-72 mx-auto rounded-2xl border border-emerald-900/15 object-contain bg-white shadow-md p-1.5"
+                />
+              </div>
+              <div class="flex flex-wrap items-center justify-center gap-2.5 text-xs">
+                <span
+                  id="imageMetaBadge"
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-800/15 text-emerald-900 font-bold"
+                ></span>
+                <button
+                  type="button"
+                  id="changePhotoBtn"
+                  class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-emerald-900/15 bg-white hover:bg-emerald-50 text-slate-800 font-bold shadow-sm transition"
+                >
+                  <svg class="w-3.5 h-3.5 text-emerald-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                    <path d="M3 3v5h5" />
+                  </svg>
+                  <span data-i18n="btnChangePhoto">Change Photo</span>
+                </button>
+                <button
+                  type="button"
+                  id="clearPhotoBtn"
+                  class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-rose-200 bg-white hover:bg-rose-50 text-rose-700 font-bold shadow-sm transition"
+                >
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 6h18" /><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                  </svg>
+                  <span data-i18n="btnClearPhoto">Remove</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Optional Context Inputs -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="cropHintInput" class="block text-xs font-bold text-slate-700 mb-1.5" data-i18n="cropHintLabel">
+                Crop Name (Optional)
+              </label>
+              <div class="relative">
+                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M7 20h10" /><path d="M10 20c5.5-2.5.8-6.4 3-10" /><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z" /><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z" />
+                  </svg>
+                </span>
+                <input
+                  type="text"
+                  id="cropHintInput"
+                  maxlength="100"
+                  placeholder="e.g., Tomato, Paddy, Cotton, Maize"
+                  data-i18n-placeholder="cropHintPlaceholder"
+                  class="w-full rounded-xl border border-emerald-900/15 bg-stone-50/50 focus:bg-white pl-10 pr-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600 transition"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label for="symptomsInput" class="block text-xs font-bold text-slate-700 mb-1.5" data-i18n="symptomsLabel">
+                Symptoms / Field Notes (Optional)
+              </label>
+              <div class="relative">
+                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                    <line x1="16" y1="13" x2="8" y2="13" />
+                    <line x1="16" y1="17" x2="8" y2="17" />
+                  </svg>
+                </span>
+                <input
+                  type="text"
+                  id="symptomsInput"
+                  maxlength="500"
+                  placeholder="e.g., Brown spots after rain, curling leaves"
+                  data-i18n-placeholder="symptomsPlaceholder"
+                  class="w-full rounded-xl border border-emerald-900/15 bg-stone-50/50 focus:bg-white pl-10 pr-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600 transition"
+                />
+              </div>
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            id="diagnoseSubmitBtn"
+            class="w-full py-3.5 px-6 rounded-xl bg-emerald-800 hover:bg-emerald-900 disabled:opacity-60 text-white font-extrabold text-sm sm:text-base shadow-sm shadow-emerald-900/15 transition flex items-center justify-center gap-2.5"
+          >
+            <svg class="w-5 h-5 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 7V5a2 2 0 0 1 2-2h2" /><path d="M17 3h2a2 2 0 0 1 2 2v2" /><path d="M21 17v2a2 2 0 0 1-2 2h-2" /><path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+            <span data-i18n="btnDiagnose">Analyze Crop Photo</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- Bento Shimmer Skeleton Loader (Crop Doctor) -->
+      <div id="doctorSkeleton" class="hidden space-y-5 animate-card-in">
+        <div class="bg-white rounded-2xl border border-emerald-900/10 p-6 space-y-4 shadow-sm">
+          <div class="flex items-center gap-2.5 text-xs font-bold text-emerald-800">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping"></span>
+            <span data-i18n="loadingDoctor">Examining leaf symptoms &amp; preparing regional treatment plan...</span>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div class="h-7 w-3/5 rounded-lg skeleton-shimmer"></div>
+            <div class="h-9 w-40 rounded-xl skeleton-shimmer"></div>
+          </div>
+          <div class="h-3 w-full rounded-full skeleton-shimmer"></div>
+          <div class="h-16 w-full rounded-xl skeleton-shimmer"></div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-5 bg-white rounded-2xl border border-emerald-900/10 p-6 space-y-3 shadow-sm">
+            <div class="h-5 w-1/2 rounded-lg skeleton-shimmer"></div>
+            <div class="h-12 w-full rounded-xl skeleton-shimmer"></div>
+            <div class="h-12 w-full rounded-xl skeleton-shimmer"></div>
+            <div class="h-12 w-full rounded-xl skeleton-shimmer"></div>
+          </div>
+          <div class="lg:col-span-7 bg-white rounded-2xl border border-emerald-900/10 p-6 space-y-3 shadow-sm">
+            <div class="h-5 w-1/2 rounded-lg skeleton-shimmer"></div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="h-28 rounded-xl skeleton-shimmer"></div>
+              <div class="h-28 rounded-xl skeleton-shimmer"></div>
+            </div>
+            <div class="h-14 w-full rounded-xl skeleton-shimmer"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bento Diagnosis Results Container -->
+      <div id="doctorResults" class="hidden space-y-5"></div>
+    </section>
+
+    <!-- TAB 2: LIVE APMC MANDI ADVISOR (MARKET DASHBOARD) -->
+    <section id="panelMandi" class="hidden space-y-6">
+      <div id="mandiSearchCard" class="no-print bg-white rounded-2xl border border-emerald-900/10 p-5 sm:p-7 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-5">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight" data-i18n="mandiHeading">
+              Live APMC / e-NAM Mandi Price &amp; Sell Advisor
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1" data-i18n="mandiSubheading">
+              Powered by real-time Google Search Grounding to fetch current mandi quintal rates, nearby markets, and sell-or-hold guidance.
+            </p>
+          </div>
+          <span class="inline-flex items-center gap-1.5 self-start px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-600/20 text-xs font-bold">
+            <svg class="w-3.5 h-3.5 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="2" y1="12" x2="22" y2="12" />
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+            </svg>
+            <span>Google Search Grounded</span>
+          </span>
+        </div>
+
+        <!-- Clean Horizontal Market Search Bar -->
+        <form id="mandiForm" class="space-y-4">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-end">
+            <div class="lg:col-span-5">
+              <label for="mandiCropInput" class="block text-xs font-bold text-slate-700 mb-1.5" data-i18n="mandiCropLabel">
+                Crop / Commodity *
+              </label>
+              <div class="relative">
+                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
+                    <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+                  </svg>
+                </span>
+                <input
+                  type="text"
+                  id="mandiCropInput"
+                  required
+                  maxlength="100"
+                  placeholder="e.g., Tomato, Onion, Ragi, Cotton, Rice"
+                  data-i18n-placeholder="mandiCropPlaceholder"
+                  class="w-full rounded-xl border border-emerald-900/15 bg-stone-50/50 focus:bg-white pl-10 pr-3.5 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600 transition"
+                />
+              </div>
+            </div>
+
+            <div class="lg:col-span-5">
+              <label for="mandiLocationInput" class="block text-xs font-bold text-slate-700 mb-1.5" data-i18n="mandiLocationLabel">
+                District / State *
+              </label>
+              <div class="relative">
+                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                    <circle cx="12" cy="10" r="3" />
+                  </svg>
+                </span>
+                <input
+                  type="text"
+                  id="mandiLocationInput"
+                  required
+                  maxlength="120"
+                  placeholder="e.g., Kolar, Karnataka or Nashik, Maharashtra"
+                  data-i18n-placeholder="mandiLocationPlaceholder"
+                  class="w-full rounded-xl border border-emerald-900/15 bg-stone-50/50 focus:bg-white pl-10 pr-3.5 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600 transition"
+                />
+              </div>
+            </div>
+
+            <div class="lg:col-span-2">
+              <button
+                type="submit"
+                id="mandiSubmitBtn"
+                class="w-full py-3 px-4 rounded-xl bg-amber-600 hover:bg-amber-700 disabled:opacity-60 text-white font-extrabold text-sm shadow-sm transition flex items-center justify-center gap-2"
+              >
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="8" />
+                  <path d="m21 21-4.3-4.3" />
+                </svg>
+                <span class="lg:hidden" data-i18n="btnCheckMandi">Fetch Live Mandi Rates &amp; Advice</span>
+                <span class="hidden lg:inline" data-i18n="btnCheckMandiShort">Check Rates</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Quick Commodity & APMC Market Pills -->
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 pt-1 border-t border-emerald-900/5">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" class="crop-chip px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50/80 text-emerald-800 border border-emerald-800/15 hover:bg-emerald-100 transition" data-value="Tomato">Tomato</button>
+              <button type="button" class="crop-chip px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50/80 text-emerald-800 border border-emerald-800/15 hover:bg-emerald-100 transition" data-value="Onion">Onion</button>
+              <button type="button" class="crop-chip px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50/80 text-emerald-800 border border-emerald-800/15 hover:bg-emerald-100 transition" data-value="Ragi">Ragi</button>
+              <button type="button" class="crop-chip px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50/80 text-emerald-800 border border-emerald-800/15 hover:bg-emerald-100 transition" data-value="Cotton">Cotton</button>
+              <button type="button" class="crop-chip px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50/80 text-emerald-800 border border-emerald-800/15 hover:bg-emerald-100 transition" data-value="Rice">Rice</button>
+              <button type="button" class="crop-chip px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50/80 text-emerald-800 border border-emerald-800/15 hover:bg-emerald-100 transition" data-value="Maize">Maize</button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" class="loc-chip px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50/90 text-amber-800 border border-amber-600/20 hover:bg-amber-100 transition" data-value="Kolar, Karnataka">Kolar, KA</button>
+              <button type="button" class="loc-chip px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50/90 text-amber-800 border border-amber-600/20 hover:bg-amber-100 transition" data-value="Nashik, Maharashtra">Nashik, MH</button>
+              <button type="button" class="loc-chip px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50/90 text-amber-800 border border-amber-600/20 hover:bg-amber-100 transition" data-value="Davangere, Karnataka">Davangere, KA</button>
+              <button type="button" class="loc-chip px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50/90 text-amber-800 border border-amber-600/20 hover:bg-amber-100 transition" data-value="Thanjavur, Tamil Nadu">Thanjavur, TN</button>
+              <button type="button" class="loc-chip px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50/90 text-amber-800 border border-amber-600/20 hover:bg-amber-100 transition" data-value="Belgaum, Karnataka">Belgaum, KA</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- Market Dashboard Shimmer Skeleton (Mandi) -->
+      <div id="mandiSkeleton" class="hidden space-y-5 animate-card-in">
+        <div class="bg-white rounded-2xl border border-emerald-900/10 p-6 space-y-4 shadow-sm">
+          <div class="flex items-center gap-2.5 text-xs font-bold text-amber-700">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-ping"></span>
+            <span data-i18n="loadingMandi">Searching live APMC &amp; e-NAM mandi arrivals via Google Search...</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-1">
+            <div class="h-24 rounded-2xl skeleton-shimmer"></div>
+            <div class="h-24 rounded-2xl skeleton-shimmer"></div>
+            <div class="h-24 rounded-2xl skeleton-shimmer"></div>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl border border-emerald-900/10 p-6 space-y-3 shadow-sm">
+          <div class="h-6 w-1/3 rounded-lg skeleton-shimmer"></div>
+          <div class="h-16 w-full rounded-xl skeleton-shimmer"></div>
+          <div class="flex gap-2">
+            <div class="h-8 w-36 rounded-full skeleton-shimmer"></div>
+            <div class="h-8 w-44 rounded-full skeleton-shimmer"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mandi Dashboard Results Container -->
+      <div id="mandiResults" class="hidden space-y-5"></div>
+    </section>
+
+    <!-- TAB 3: MY HISTORY -->
+    <section id="panelHistory" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-emerald-900/10 p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight" data-i18n="historyHeading">
+              My Saved Scans &amp; Mandi History
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1" data-i18n="historySubheading">
+              Your crop disease diagnoses and APMC mandi checks are saved automatically whenever you are logged in.
+            </p>
+          </div>
+          <button
+            type="button"
+            id="refreshHistoryBtn"
+            class="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-emerald-900/15 bg-stone-50 hover:bg-emerald-50 text-emerald-900 text-xs font-bold transition"
+          >
+            <svg class="w-3.5 h-3.5 text-emerald-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+              <path d="M16 16h5v5" />
+            </svg>
+            <span data-i18n="btnRefresh">Refresh</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="historyLoading" class="hidden bg-white rounded-2xl border border-emerald-900/10 p-6 space-y-3 shadow-sm">
+        <div class="h-5 w-1/3 rounded-lg skeleton-shimmer"></div>
+        <div class="h-20 w-full rounded-xl skeleton-shimmer"></div>
+        <div class="h-20 w-full rounded-xl skeleton-shimmer"></div>
+      </div>
+
+      <div id="historyList" class="space-y-3.5"></div>
+    </section>
+  </main>
+
+  <!-- Modern Backdrop-Blurred Auth Modal (Login / Register / Password Reset) -->
+  <div
+    id="authModal"
+    class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="authModalTitle"
+  >
+    <div class="bg-white w-full max-w-md rounded-3xl border border-emerald-900/10 shadow-2xl overflow-hidden animate-card-in max-h-[92vh] flex flex-col">
+      <!-- Modal Header -->
+      <div class="hero-mesh text-white px-6 py-5 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5 text-emerald-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+              <circle cx="12" cy="7" r="4" />
+            </svg>
+          </div>
+          <div>
+            <h3 id="authModalTitle" class="text-base sm:text-lg font-extrabold leading-tight" data-i18n="authModalTitle">
+              Farmer Account
+            </h3>
+            <p class="text-xs text-emerald-100/85 mt-0.5" data-i18n="authModalSubtitle">
+              Save crop diagnoses, mandi checks &amp; preferred district
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          id="closeAuthModalBtn"
+          class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition"
+          aria-label="Close"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18" /><path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-4 overflow-y-auto">
+        <!-- Segmented Modal Tabs -->
+        <div class="grid grid-cols-2 gap-1.5 bg-stone-100 border border-emerald-900/10 p-1 rounded-xl">
+          <button
+            type="button"
+            id="authTabLoginBtn"
+            class="py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-emerald-900 shadow-sm transition"
+            data-i18n="authTabLogin"
+          >
+            Login
+          </button>
+          <button
+            type="button"
+            id="authTabRegisterBtn"
+            class="py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-emerald-900 transition"
+            data-i18n="authTabRegister"
+          >
+            Register
+          </button>
+        </div>
+
+        <!-- Inline Modal Error Toast -->
+        <div
+          id="authModalError"
+          class="hidden rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-semibold text-rose-900 leading-relaxed"
+          role="alert"
+        ></div>
+
+        <!-- Login Form -->
+        <form id="loginForm" class="space-y-4">
+          <div>
+            <label for="loginIdentifier" class="block text-xs font-bold text-slate-700 mb-1.5" data-i18n="fieldIdentifier">
+              Phone Number or Email *
+            </label>
+            <input
+              type="text"
+              id="loginIdentifier"
+              name="username"
+              required
+              autocomplete="username"
+              autocapitalize="none"
+              spellcheck="false"
+              placeholder="e.g., 9876543210 or ramesh@farm.in"
+              data-i18n-placeholder="fieldIdentifierPlaceholder"
+              class="w-full rounded-xl border border-emerald-900/15 bg-stone-50/50 focus:bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600 transition"
+            />
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="loginPassword" class="block text-xs font-bold text-slate-700" data-i18n="fieldPassword">
+                Password *
+              </label>
+              <button
+                type="button"
+                id="forgotPasswordBtn"
+                class="text-xs font-bold text-emerald-700 hover:text-emerald-900 underline underline-offset-2"
+                data-i18n="forgotPasswordLink"
+              >
+                Forgot password?
+              </button>
+            </div>
+            <div class="relative">
+              <input
+                type="password"
+                id="loginPassword"
+                name="password"
+                required
+                autocomplete="current-password"
+                placeholder="Enter password"
+                data-i18n-placeholder="fieldPasswordPlaceholder"
+                class="w-full rounded-xl border border-emerald-900/15 bg-stone-50/50 focus:bg-white pl-3.5 pr-16 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600 transition"
+              />
+              <button
+                type="button"
+                id="toggleLoginPwBtn"
+                class="absolute right-2.5 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-emerald-800 hover:bg-stone-100 transition"
+                data-i18n="btnShowPw"
+              >
+                Show
+              </button>
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            id="loginSubmitBtn"
+            class="w-full py-3 rounded-xl bg-emerald-800 hover:bg-emerald-900 disabled:opacity-60 text-white font-extrabold text-sm shadow-sm transition"
+            data-i18n="btnSubmitLogin"
+          >
+            Login
+          </button>
+
+          <p class="text-center text-xs text-slate-500">
+            <span data-i18n="loginHintNoAccount">Don't have an account?</span>
+            <button
+              type="button"
+              id="switchToRegisterBtn"
+              class="text-emerald-800 font-bold underline underline-offset-2 hover:text-emerald-950 ml-1"
+              data-i18n="loginHintRegisterLink"
+            >
+              Register here
+            </button>
+          </p>
+        </form>
+
+        <!-- Register Form -->
+        <form id="registerForm" class="hidden space-y-3.5">
+          <div>
+            <label for="regFullName" class="block text-xs font-bold text-slate-700 mb-1" data-i18n="fieldFullName">
+              Full Name *
+            </label>
+            <input
+              type="text"
+              id="regFullName"
+              name="name"
+              required
+              minlength="2"
+              maxlength="100"
+              autocomplete="name"
+              placeholder="e.g., Ramesh Gowda"
+              data-i18n-placeholder="fieldFullNamePlaceholder"
+              class="w-full rounded-xl border border-emerald-900/15 bg-stone-50/50 focus:bg-white px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600 transition"
+            />
+          </div>
+
+          <div>
+            <label for="regIdentifier" class="block text-xs font-bold text-slate-700 mb-1" data-i18n="fieldIdentifier">
+              Phone Number or Email *
+            </label>
+            <input
+              type="text"
+              id="regIdentifier"
+              name="username"
+              required
+              minlength="4"
+              maxlength="120"
+              autocomplete="username"
+              autocapitalize="none"
+              spellcheck="false"
+              placeholder="e.g., 9876543210 or ramesh@farm.in"
+              data-i18n-placeholder="fieldIdentifierPlaceholder"
+              class="w-full rounded-xl border border-emerald-900/15 bg-stone-50/50 focus:bg-white px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600 transition"
+            />
+          </div>
+
+          <div>
+            <label for="regSecondaryContact" class="block text-xs font-bold text-slate-700 mb-1" data-i18n="fieldSecondaryContact">
+              Alternate Email or Phone (optional — login with either)
+            </label>
+            <input
+              type="text"
+              id="regSecondaryContact"
+              name="secondary_contact"
+              maxlength="120"
+              autocomplete="off"
+              autocapitalize="none"
+              spellcheck="false"
+              placeholder="e.g., add email if above is phone (or vice versa)"
+              data-i18n-placeholder="fieldSecondaryPlaceholder"
+              class="w-full rounded-xl border border-emerald-900/15 bg-stone-50/50 focus:bg-white px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600 transition"
+            />
+          </div>
+
+          <div>
+            <label for="regPassword" class="block text-xs font-bold text-slate-700 mb-1" data-i18n="fieldPasswordMin">
+              Password (min 6 characters) *
+            </label>
+            <div class="relative">
+              <input
+                type="password"
+                id="regPassword"
+                name="new-password"
+                required
+                minlength="6"
+                maxlength="128"
+                autocomplete="new-password"
+                placeholder="Create password"
+                data-i18n-placeholder="fieldPasswordCreatePlaceholder"
+                class="w-full rounded-xl border border-emerald-900/15 bg-stone-50/50 focus:bg-white pl-3.5 pr-16 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600 transition"
+              />
+              <button
+                type="button"
+                id="toggleRegPwBtn"
+                class="absolute right-2.5 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-emerald-800 hover:bg-stone-100 transition"
+                data-i18n="btnShowPw"
+              >
+                Show
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="regDistrict" class="block text-xs font-bold text-slate-700 mb-1" data-i18n="fieldDistrict">
+                District *
+              </label>
+              <input
+                type="text"
+                id="regDistrict"
+                name="district"
+                required
+                minlength="2"
+                maxlength="120"
+                autocomplete="address-level2"
+                placeholder="e.g., Kolar, Karnataka"
+                data-i18n-placeholder="fieldDistrictPlaceholder"
+                class="w-full rounded-xl border border-emerald-900/15 bg-stone-50/50 focus:bg-white px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600 transition"
+              />
+            </div>
+
+            <div>
+              <label for="regLanguage" class="block text-xs font-bold text-slate-700 mb-1" data-i18n="fieldPrefLang">
+                Preferred Language *
+              </label>
+              <select
+                id="regLanguage"
+                class="w-full rounded-xl border border-emerald-900/15 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600 transition"
+              >
+                <option value="en">English</option>
+                <option value="kn">ಕನ್ನಡ (Kannada)</option>
+                <option value="hi">हिन्दी (Hindi)</option>
+                <option value="mr">मराठी (Marathi)</option>
+                <option value="ta">தமிழ் (Tamil)</option>
+              </select>
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            id="registerSubmitBtn"
+            class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-extrabold text-sm shadow-sm transition"
+            data-i18n="btnSubmitRegister"
+          >
+            Create Farmer Account
+          </button>
+        </form>
+
+        <!-- Forgot / Reset Password Form -->
+        <form id="resetPasswordForm" class="hidden space-y-3.5">
+          <div class="rounded-xl bg-emerald-50 border border-emerald-800/15 px-3.5 py-2.5 text-xs text-emerald-900 leading-relaxed" data-i18n="resetPasswordIntro">
+            Verify your registered email/phone and district to set a new password immediately.
+          </div>
+
+          <div>
+            <label for="resetIdentifier" class="block text-xs font-bold text-slate-700 mb-1" data-i18n="fieldIdentifier">
+              Phone Number or Email *
+            </label>
+            <input
+              type="text"
+              id="resetIdentifier"
+              required
+              autocapitalize="none"
+              spellcheck="false"
+              placeholder="e.g., 9876543210 or ramesh@farm.in"
+              data-i18n-placeholder="fieldIdentifierPlaceholder"
+              class="w-full rounded-xl border border-emerald-900/15 bg-stone-50/50 focus:bg-white px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600 transition"
+            />
+          </div>
+
+          <div>
+            <label for="resetDistrict" class="block text-xs font-bold text-slate-700 mb-1" data-i18n="fieldResetDistrict">
+              Registered District *
+            </label>
+            <input
+              type="text"
+              id="resetDistrict"
+              required
+              minlength="2"
+              maxlength="120"
+              placeholder="e.g., Belgaum or Kolar"
+              data-i18n-placeholder="fieldDistrictPlaceholder"
+              class="w-full rounded-xl border border-emerald-900/15 bg-stone-50/50 focus:bg-white px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600 transition"
+            />
+          </div>
+
+          <div>
+            <label for="resetNewPassword" class="block text-xs font-bold text-slate-700 mb-1" data-i18n="fieldNewPassword">
+              New Password (min 6 characters) *
+            </label>
+            <div class="relative">
+              <input
+                type="password"
+                id="resetNewPassword"
+                required
+                minlength="6"
+                maxlength="128"
+                autocomplete="new-password"
+                placeholder="Create new password"
+                data-i18n-placeholder="fieldPasswordCreatePlaceholder"
+                class="w-full rounded-xl border border-emerald-900/15 bg-stone-50/50 focus:bg-white pl-3.5 pr-16 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600 transition"
+              />
+              <button
+                type="button"
+                id="toggleResetPwBtn"
+                class="absolute right-2.5 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-emerald-800 hover:bg-stone-100 transition"
+                data-i18n="btnShowPw"
+              >
+                Show
+              </button>
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            id="resetSubmitBtn"
+            class="w-full py-3 rounded-xl bg-emerald-800 hover:bg-emerald-900 disabled:opacity-60 text-white font-extrabold text-sm shadow-sm transition"
+            data-i18n="btnSubmitReset"
+          >
+            Reset Password &amp; Login
+          </button>
+
+          <button
+            type="button"
+            id="backToLoginBtn"
+            class="w-full py-2.5 rounded-xl border border-emerald-900/15 hover:bg-stone-50 text-slate-700 font-bold text-xs transition"
+            data-i18n="btnBackToLogin"
+          >
+            ← Back to Login
+          </button>
+        </form>
+
+        <p class="text-[11px] text-center text-slate-500 pt-1" data-i18n="guestModeHint">
+          Guest Mode remains available anytime without signing in.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating "Ask KrishiRakshak" Voice-First Assistant Button & Drawer -->
+  <button
+    type="button"
+    id="chatFabBtn"
+    class="no-print fixed bottom-5 right-5 z-40 inline-flex items-center gap-2.5 px-4 py-3 rounded-full bg-gradient-to-r from-emerald-800 to-emerald-600 hover:from-emerald-900 hover:to-emerald-700 text-white font-extrabold text-xs sm:text-sm shadow-lg shadow-emerald-950/25 ring-1 ring-white/20 transition-all hover:scale-[1.02]"
+  >
+    <span class="w-7 h-7 rounded-full bg-white/15 flex items-center justify-center shrink-0">
+      <svg class="w-4 h-4 text-emerald-100" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+        <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+        <line x1="12" y1="19" x2="12" y2="22" />
+      </svg>
+    </span>
+    <span data-i18n="chatFabLabel">Ask KrishiRakshak</span>
+  </button>
+
+  <aside
+    id="chatDrawer"
+    class="no-print hidden fixed bottom-20 right-4 sm:right-5 z-40 w-[calc(100%-2rem)] sm:w-[400px] bg-white rounded-3xl border border-emerald-900/15 shadow-2xl overflow-hidden flex flex-col max-h-[75vh] animate-card-in"
+    aria-label="Ask KrishiRakshak Voice Assistant"
+  >
+    <!-- Drawer Header -->
+    <div class="hero-mesh text-white px-4 py-3.5 flex items-center justify-between gap-2 shrink-0">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
+          <svg class="w-4 h-4 text-emerald-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h3 class="text-sm font-extrabold truncate" data-i18n="chatHeaderTitle">Ask KrishiRakshak</h3>
+          <p id="chatContextBadge" class="text-[11px] text-emerald-100/85 truncate" data-i18n="chatHeaderSub">
+            Voice &amp; text field advisor
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button
+          type="button"
+          id="chatMuteToggleBtn"
+          class="px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/25 text-[11px] font-bold text-white transition inline-flex items-center gap-1"
+          title="Toggle Auto Voice Read-Aloud"
+        >
+          <span id="chatMuteIcon"></span>
+          <span id="chatMuteLabel" data-i18n="chatVoiceOn">Voice On</span>
+        </button>
+        <button
+          type="button"
+          id="closeChatDrawerBtn"
+          class="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition"
+          aria-label="Close Assistant"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18" /><path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Quick Starter Questions -->
+    <div id="chatQuickPrompts" class="px-3.5 py-2 bg-stone-50 border-b border-emerald-900/10 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
+      <button type="button" data-chat-q="q1" class="chat-chip px-2.5 py-1 rounded-full bg-white border border-emerald-900/15 hover:border-emerald-600 text-[11px] font-semibold text-emerald-900 whitespace-nowrap transition" data-i18n="chatQuick1">
+        How much neem oil per liter?
+      </button>
+      <button type="button" data-chat-q="q2" class="chat-chip px-2.5 py-1 rounded-full bg-white border border-emerald-900/15 hover:border-emerald-600 text-[11px] font-semibold text-emerald-900 whitespace-nowrap transition" data-i18n="chatQuick2">
+        Is it safe to spray today?
+      </button>
+      <button type="button" data-chat-q="q3" class="chat-chip px-2.5 py-1 rounded-full bg-white border border-emerald-900/15 hover:border-emerald-600 text-[11px] font-semibold text-emerald-900 whitespace-nowrap transition" data-i18n="chatQuick3">
+        Tips to store harvest safely?
+      </button>
+    </div>
+
+    <!-- Messages Container -->
+    <div id="chatMessagesList" class="flex-1 overflow-y-auto p-4 space-y-3 bg-[#F8FAF9] min-h-[210px]"></div>
+
+    <!-- Voice Recording Banner -->
+    <div id="chatListeningBanner" class="hidden px-3.5 py-2 bg-rose-50 border-t border-rose-200 text-rose-800 text-xs font-bold flex items-center justify-between">
+      <span class="inline-flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-rose-600 animate-ping"></span>
+        <span data-i18n="chatListeningStatus">Listening... Speak in your selected language</span>
+      </span>
+      <button type="button" id="chatStopMicBtn" class="underline font-extrabold text-[11px]" data-i18n="stopBtn">Stop</button>
+    </div>
+
+    <!-- Chat Input Bar with Microphone -->
+    <form id="chatForm" class="p-3 bg-white border-t border-emerald-900/10 flex items-center gap-2 shrink-0">
+      <button
+        type="button"
+        id="chatMicBtn"
+        class="w-10 h-10 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-800/15 flex items-center justify-center shrink-0 transition"
+        title="Speak your question"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+          <line x1="12" y1="19" x2="12" y2="22" />
+        </svg>
+      </button>
+      <input
+        type="text"
+        id="chatInput"
+        maxlength="600"
+        placeholder="Ask or tap mic to speak..."
+        data-i18n-placeholder="chatInputPlaceholder"
+        class="flex-1 min-w-0 rounded-xl border border-emerald-900/15 bg-stone-50 focus:bg-white px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600"
+      />
+      <button
+        type="submit"
+        id="chatSendBtn"
+        class="w-10 h-10 rounded-xl bg-emerald-800 hover:bg-emerald-900 disabled:opacity-50 text-white flex items-center justify-center shrink-0 transition"
+        aria-label="Send"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="22" y1="2" x2="11" y2="13" />
+          <polygon points="22 2 15 22 11 13 2 9 22 2" />
+        </svg>
+      </button>
+    </form>
+  </aside>
+
+  <!-- Agri Helpline & Emergency KCC Footer Bar -->
+  <footer class="no-print border-t border-emerald-900/10 bg-white py-5 px-4 text-xs text-slate-600">
+    <div class="max-w-6xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-4 pb-12 sm:pb-4">
+      <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3">
+        <a
+          href="tel:18001801551"
+          class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-800 hover:bg-emerald-900 text-white font-extrabold text-xs shadow-sm transition"
+        >
+          <svg class="w-3.5 h-3.5 text-emerald-300 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+          </svg>
+          <span data-i18n="kccCallLabel">Kisan Call Centre (Toll-Free): 1800-180-1551</span>
+        </a>
+        <span class="text-[11px] font-semibold text-emerald-800 bg-emerald-50 border border-emerald-800/15 px-2.5 py-1 rounded-full" data-i18n="kccHoursBadge">
+          6:00 AM – 10:00 PM • 22 Indian Languages
+        </span>
+      </div>
+
+      <p class="text-center lg:text-right max-w-xl text-slate-500 leading-relaxed" data-i18n="footerNote">
+        AI advisory should be verified with your local Krishi Vigyan Kendra (KVK) experts and product labels for severe crop outbreaks.
+      </p>
+    </div>
+  </footer>
+
+  <script src="/static/app.js?v=3.0"></script>
+</body>
+</html>
